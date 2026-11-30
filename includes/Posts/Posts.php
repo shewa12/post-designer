@@ -11,11 +11,11 @@ namespace PostDesigner\Posts;
 
 use PostDesigner;
 use PostDesigner\Blocks\Blocks;
+use PostDesigner\Utilities\Utilities;
 use PostDesigner\Validation\Validation;
+use WP_Error;
 use WP_Query;
 use WP_REST_Request;
-use WP_REST_Response;
-use WP_REST_Server;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -27,124 +27,110 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Posts {
 
 	/**
-	 * Get posts
+	 * Get posts for the block editor preview
 	 *
 	 * @since v1.0.0
 	 *
 	 * @param WP_REST_Request $request post arguments.
 	 *
-	 * @return array
+	 * @return array|WP_Error posts, found_posts & max_num_pages.
 	 */
-	public static function get_posts( WP_REST_Request $request ): array {
-		$query_params = $request->get_query_params();
+	public static function get_posts( WP_REST_Request $request ) {
+		$params = $request->get_query_params();
 
-		$args = array(
-			'post_type' => sanitize_text_field( $query_params['post-type'] ),
+		$post_type = sanitize_key( self::param( $params, 'post-type', 'post' ) );
+		if ( ! Utilities::is_allowed_post_type( $post_type ) ) {
+			return new WP_Error( 'post_designer_invalid_post_type', __( 'Invalid post type', 'post-designer' ), array( 'status' => 400 ) );
+		}
+
+		$args = Utilities::query_args(
+			array(
+				'post_type'      => $post_type,
+				'posts_per_page' => self::param( $params, 'post_per_page', 10 ),
+				'paged'          => self::param( $params, 'paged', 1 ),
+				'nopaging'       => 'true' === self::param( $params, 'no_pagination', 'false' ),
+				'orderby'        => self::param( $params, 'order_by', 'ID' ),
+				'order'          => self::param( $params, 'order', 'DESC' ),
+				'authors'        => Utilities::extract_ids( self::param( $params, 'authors', '' ), array() ),
+				'taxonomy'       => self::param( $params, 'taxonomy', '' ),
+				'terms'          => Utilities::extract_ids( self::param( $params, 'terms', '' ), array() ),
+			)
 		);
-
-		// Set authors arg.
-		if ( ! empty( $query_params['authors'] ) ) {
-			$args['author'] = sanitize_text_field( $query_params['authors'] );
-		}
-
-		// Set taxonomy & terms args.
-		if ( ! empty( $query_params['terms'] ) ) {
-			$args['tax_query'] = array(
-				'relation' => 'AND',
-				array(
-					'taxonomy' => sanitize_text_field( $query_params['taxonomy'] ),
-					'field'    => 'term_id',
-					'terms'    => explode( ',', sanitize_text_field( $query_params['terms'] ) ),
-				),
-			);
-		}
-
-		// Set orders args.
-		$args['order']    = sanitize_text_field( $query_params['order'] );
-		$args['order_by'] = sanitize_text_field( $query_params['order_by'] );
-
-		// Set pagination args.
-		$args['nopaging']       = 'true' === $query_params['no_pagination'] ? true : false;
-		$args['posts_per_page'] = sanitize_text_field( $query_params['post_per_page'] );
-		$args['paged']          = sanitize_text_field( $query_params['paged'] );
 
 		$plugin_data           = PostDesigner::plugin_data();
 		$thumbnail_placeholder = $plugin_data['assets'] . 'images/thumbnail.svg';
 
-		// Filter excerpt's read more.
-		Blocks::excerpt_filter( $query_params['excerpt_length'], $query_params['read_more_text'] );
-
 		$posts     = array();
 		$the_query = new WP_Query( $args );
-		if ( $the_query->have_posts() ) {
-			while ( $the_query->have_posts() ) {
-				$the_query->the_post();
-				$author = array(
-					'ID'           => get_the_author_meta( 'ID' ),
-					'user_email'   => get_the_author_meta( 'user_email' ),
-					'first_name'   => get_the_author_meta( 'first_name' ),
-					'last_name'    => get_the_author_meta( 'last_name' ),
-					'display_name' => get_the_author_meta( 'display_name' ),
-					'description'  => get_the_author_meta( 'description' ),
-					'avatar'       => get_avatar_url(
-						get_the_author_meta( 'ID' ),
-						array(
-							'size'    => 50,
-							'default' => 'mysteryman',
-						)
-					),
-				);
-				$post   = array(
-					'ID'           => get_the_ID(),
-					'post_title'   => get_the_title(),
-					'post_content' => get_the_content(),
-					'post_excerpt' => get_the_excerpt(),
-					'post_date'    => get_the_date( get_option( 'date_format' ) ),
-					'thumbnail'    => false === get_the_post_thumbnail_url() ? $thumbnail_placeholder : get_the_post_thumbnail_url(),
-					'author'       => $author,
 
-				);
+		// Filter excerpt's length & read more only while building this response.
+		Blocks::add_excerpt_filters(
+			absint( self::param( $params, 'excerpt_length', 20 ) ),
+			sanitize_text_field( self::param( $params, 'read_more_text', '' ) )
+		);
 
-				// If WP post.
-				if ( 'post' === get_post_type() ) {
-					$post['categories'] = get_the_category_list( ',' );
-					$post['tags']       = get_the_tag_list( '<span class="pd-post-tag">', ',', '<span>' );
-				} else {
-					$args = array(
-						'object_type' => array( $query_params['post-type'] ),
+		while ( $the_query->have_posts() ) {
+			$the_query->the_post();
+			$author_id = (int) get_the_author_meta( 'ID' );
+			$author    = array(
+				'ID'           => $author_id,
+				'display_name' => get_the_author_meta( 'display_name' ),
+				'description'  => get_the_author_meta( 'description' ),
+				'avatar'       => get_avatar_url(
+					$author_id,
+					array(
+						'size'    => 50,
+						'default' => 'mysteryman',
+					)
+				),
+			);
+			$thumbnail = get_the_post_thumbnail_url();
+			$post      = array(
+				'ID'           => get_the_ID(),
+				'post_title'   => get_the_title(),
+				'post_excerpt' => get_the_excerpt(),
+				'post_date'    => get_the_date(),
+				'thumbnail'    => $thumbnail ? $thumbnail : $thumbnail_placeholder,
+				'author'       => $author,
+			);
+
+			if ( 'post' === get_post_type() ) {
+				$post['categories'] = (string) get_the_category_list( ', ' );
+			} else {
+				$post['categories'] = self::get_custom_post_categories(
+					array(
+						'object_type' => array( $post_type ),
 						'public'      => true,
 						'show_ui'     => true,
-					);
-
-					$post['categories'] = self::get_custom_post_categories( $args, ',' );
-
-				}
-
-				/**
-				 * Add additional HTML content after wrapper
-				 *
-				 * Content could be anything, it is for extending list or
-				 * carousel card.
-				 *
-				 * For ex: if post is WC product then we can show product price
-				 * & add to cart button using below filter hook
-				 *
-				 * @since 1.0.0
-				 */
-				$post['after_footer'] = apply_filters( 'pd_post_after_footer', '', get_the_ID() );
-
-				array_push( $posts, $post );
+					),
+					', '
+				);
 			}
 
-			$posts[] = array(
-				'found_posts'   => $the_query->found_posts,
-				'max_num_pages' => $the_query->max_num_pages,
-			);
-			wp_reset_postdata();
-			return $posts;
-		} else {
-			return array();
+			/**
+			 * Add additional HTML content after wrapper
+			 *
+			 * Content could be anything, it is for extending list or
+			 * carousel card.
+			 *
+			 * For ex: if post is WC product then we can show product price
+			 * & add to cart button using below filter hook
+			 *
+			 * @since 1.0.0
+			 */
+			$post['after_footer'] = apply_filters( 'pd_post_after_footer', '', get_the_ID() );
+
+			$posts[] = $post;
 		}
+
+		Blocks::remove_excerpt_filters();
+		wp_reset_postdata();
+
+		return array(
+			'posts'         => $posts,
+			'found_posts'   => (int) $the_query->found_posts,
+			'max_num_pages' => ! empty( $args['no_found_rows'] ) ? 1 : (int) $the_query->max_num_pages,
+		);
 	}
 
 	/**
@@ -154,47 +140,62 @@ class Posts {
 	 *
 	 * @param WP_REST_Request $request  post type.
 	 *
-	 * @return mixed WP_Term on success, WP_Error on failure
+	 * @return mixed
 	 */
 	public static function get_terms( WP_REST_Request $request ) {
-		$post_type        = sanitize_text_field( $request['post-type'] );
-		$taxonomy         = sanitize_text_field( $request['taxonomy'] );
-		$validation_rules = array(
-			'post-type' => 'required',
-			'taxonomy'  => 'required',
-		);
-		$data             = array(
-			'post-type' => $post_type,
-			'taxonomy'  => $taxonomy,
+		$data = array(
+			'post-type' => sanitize_key( self::param( $request->get_query_params(), 'post-type', '' ) ),
+			'taxonomy'  => sanitize_key( self::param( $request->get_query_params(), 'taxonomy', '' ) ),
 		);
 
-		$validate = Validation::validate( $validation_rules, $data );
-		if ( $validate->success ) {
-			$terms = self::get_terms_by_post_type( $post_type, $taxonomy );
-			return rest_ensure_response( $terms );
-		} else {
-			return rest_ensure_response( $validate->errors );
+		$validate = Validation::validate(
+			array(
+				'post-type' => 'required',
+				'taxonomy'  => 'required',
+			),
+			$data
+		);
+
+		if ( ! $validate->success ) {
+			return new WP_Error( 'post_designer_invalid_params', implode( ', ', $validate->errors ), array( 'status' => 400 ) );
 		}
+
+		if ( ! Utilities::is_allowed_post_type( $data['post-type'] ) || ! is_object_in_taxonomy( $data['post-type'], $data['taxonomy'] ) ) {
+			return new WP_Error( 'post_designer_invalid_taxonomy', __( 'Invalid taxonomy', 'post-designer' ), array( 'status' => 400 ) );
+		}
+
+		return rest_ensure_response( self::get_terms_by_post_type( $data['post-type'], $data['taxonomy'] ) );
 	}
 
 	/**
-	 * Get terms by post type
+	 * Get terms of a taxonomy that belongs to the post type
 	 *
 	 * @param string $post_type  post type.
 	 * @param string $taxonomy taxonomy name.
 	 *
-	 * @return mixed WP_Term on success WP_Error on failure
+	 * @return array term_id & name pairs.
 	 */
-	public static function get_terms_by_post_type( string $post_type, string $taxonomy ) {
-		$posts_in_post_type = get_posts(
+	public static function get_terms_by_post_type( string $post_type, string $taxonomy ): array {
+		$terms = get_terms(
 			array(
-				'fields'         => 'ids',
-				'post_type'      => $post_type,
-				'posts_per_page' => -1,
+				'taxonomy'   => $taxonomy,
+				'hide_empty' => false,
 			)
 		);
 
-		return wp_get_object_terms( $posts_in_post_type, $taxonomy, array( 'ids' ) );
+		if ( is_wp_error( $terms ) ) {
+			return array();
+		}
+
+		return array_map(
+			function ( $term ) {
+				return array(
+					'term_id' => (int) $term->term_id,
+					'name'    => $term->name,
+				);
+			},
+			$terms
+		);
 	}
 
 	/**
@@ -205,22 +206,14 @@ class Posts {
 	 * @return array
 	 */
 	public static function get_post_types(): array {
-		$args = array(
-			'public' => true,
-		);
-
-		$post_types = get_post_types( $args );
-		$types      = array();
-		foreach ( $post_types as $key => $type ) {
-			if ( 'page' === $type || 'attachment' === $type ) {
+		$types = array();
+		foreach ( get_post_types( array( 'public' => true ), 'objects' ) as $type ) {
+			if ( 'page' === $type->name || 'attachment' === $type->name ) {
 				continue;
 			}
-			array_push(
-				$types,
-				array(
-					'label' => $key,
-					'value' => $type,
-				)
+			$types[] = array(
+				'label' => $type->label,
+				'value' => $type->name,
 			);
 		}
 		return $types;
@@ -236,113 +229,129 @@ class Posts {
 	 * @return mixed
 	 */
 	public static function get_post_taxonomies( WP_REST_Request $request ) {
-		$rules        = array(
-			'post-type' => 'required',
-		);
-		$query_params = $request->get_query_params();
+		$post_type = sanitize_key( self::param( $request->get_query_params(), 'post-type', '' ) );
 
-		$validate = Validation::validate( $rules, $query_params );
+		if ( ! Utilities::is_allowed_post_type( $post_type ) ) {
+			return new WP_Error( 'post_designer_invalid_post_type', __( 'Invalid post type', 'post-designer' ), array( 'status' => 400 ) );
+		}
 
-		if ( $validate->success ) {
-			$args       = array(
-				'object_type' => array( $query_params['post-type'] ),
+		$taxonomies = get_taxonomies(
+			array(
+				'object_type' => array( $post_type ),
 				'public'      => true,
 				'show_ui'     => true,
+			),
+			'objects'
+		);
+
+		$response = array();
+		foreach ( $taxonomies as $taxonomy ) {
+			$response[] = array(
+				'value' => $taxonomy->name,
+				'label' => $taxonomy->label,
 			);
-			$taxonomies = get_taxonomies( $args, 'object' );
-			$response   = array();
-			foreach ( $taxonomies as $taxonomy ) {
-				array_push(
-					$response,
-					array(
-						'value' => $taxonomy->name,
-						'label' => $taxonomy->label,
-					)
-				);
-			}
-			return $response;
-		} else {
-			return rest_ensure_response( $validate->errors );
 		}
+		return $response;
 	}
 
 	/**
-	 * Get authors by post type
+	 * Get authors who published posts of the post type
 	 *
 	 * @since 1.0.0
 	 *
 	 * @param WP_REST_Request $request post type.
 	 *
-	 * @return array | WP_REST_Response
+	 * @return array|WP_Error
 	 */
 	public static function get_post_authors( WP_REST_Request $request ) {
-		$rules        = array(
-			'post-type' => 'required',
-		);
-		$query_params = $request->get_query_params();
+		$post_type = sanitize_key( self::param( $request->get_query_params(), 'post-type', '' ) );
 
-		$validate = Validation::validate( $rules, $query_params );
-
-		if ( $validate->success ) {
-			$args  = array(
-				'post_type'  => sanitize_text_field( $query_params['post-type'] ),
-				'fields'     => array( 'ID', 'display_name' ),
-				'capability' => array( 'edit_posts' ),
-			);
-			$users = get_users( $args );
-			return is_array( $users ) ? $users : array();
-		} else {
-			return rest_ensure_response( $validate->errors );
+		if ( ! Utilities::is_allowed_post_type( $post_type ) ) {
+			return new WP_Error( 'post_designer_invalid_post_type', __( 'Invalid post type', 'post-designer' ), array( 'status' => 400 ) );
 		}
+
+		$users = get_users(
+			array(
+				'has_published_posts' => array( $post_type ),
+				'fields'              => array( 'ID', 'display_name' ),
+				'orderby'             => 'display_name',
+			)
+		);
+
+		return array_map(
+			function ( $user ) {
+				return array(
+					'id'           => (int) $user->ID,
+					'display_name' => $user->display_name,
+				);
+			},
+			is_array( $users ) ? $users : array()
+		);
 	}
 
 	/**
-	 * Get categories for custom post type
+	 * Get categories (terms of the first category like taxonomy) for a custom post type
 	 *
 	 * @since 1.0.0
 	 *
 	 * @param array  $args arguments to retrieve taxonomies.
 	 * @param string $separator separator between cats.
 	 *
-	 * @return string|void
+	 * @return string HTML links, empty string if none.
 	 */
-	public static function get_custom_post_categories( array $args, $separator = ',' ) {
-		$taxonomies = get_taxonomies( $args, 'object' );
+	public static function get_custom_post_categories( array $args, $separator = ', ' ): string {
+		$taxonomies = get_taxonomies( $args, 'objects' );
+		$post_id    = get_the_ID();
+
 		foreach ( $taxonomies as $taxonomy ) {
-			$tax_name = $taxonomy->name;
-			if ( strpos( $tax_name, 'cat' ) ) {
-				$post_id    = get_the_ID();
-				$categories = get_terms(
-					array(
-						'taxonomy'   => $tax_name,
-						'object_ids' => $post_id,
-					)
-				);
+			if ( false === strpos( $taxonomy->name, 'cat' ) && ! $taxonomy->hierarchical ) {
+				continue;
+			}
 
-				$cat_html = '';
-				$last_cat = end( $categories );
-				if ( is_array( $categories ) && count( $categories ) ) {
-					foreach ( $categories as $category ) {
-						$name = $category->name;
+			$categories = get_the_terms( $post_id, $taxonomy->name );
+			if ( ! is_array( $categories ) || ! count( $categories ) ) {
+				continue;
+			}
 
-						if ( $last_cat !== $category ) {
-							$name .= "{$separator}" . ' ';
-						}
-
-						$cat_html .= '<a href="' . get_term_link( $category->term_id ) . '">' . $name . '</a>';
-					}
+			$links = array();
+			foreach ( $categories as $category ) {
+				$link = get_term_link( $category );
+				if ( is_wp_error( $link ) ) {
+					continue;
 				}
-				return $cat_html;
+				$links[] = '<a href="' . esc_url( $link ) . '">' . esc_html( $category->name ) . '</a>';
+			}
+
+			if ( count( $links ) ) {
+				return implode( esc_html( $separator ), $links );
 			}
 		}
+
+		return '';
 	}
 
 	/**
-	 * Permission callback for API
+	 * Permission callback for API: only users who can edit posts use the block editor
 	 *
 	 * @return bool
 	 */
 	public static function permission(): bool {
-		return true;
+		return current_user_can( 'edit_posts' );
+	}
+
+	/**
+	 * Read a scalar query param
+	 *
+	 * @param array  $params query params.
+	 * @param string $key param key.
+	 * @param mixed  $default default value.
+	 *
+	 * @return string
+	 */
+	private static function param( array $params, string $key, $default = '' ): string {
+		if ( ! isset( $params[ $key ] ) || ! is_scalar( $params[ $key ] ) ) {
+			return (string) $default;
+		}
+		return (string) $params[ $key ];
 	}
 }

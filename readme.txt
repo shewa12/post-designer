@@ -1,118 +1,162 @@
-=== Post Designer ===
+=== Post Designer – Blog Post Grid, List & Carousel Blocks ===
 Contributors: shewa12
 Donate link: https://www.buymeacoffee.com/shewa
-Tags: WordPress design plugin, Gutenberg blocks, Post Lists, Post Carousels, Post customization, Content carousel, Creative post layouts, Custom post lists, Visual WordPress editor, Enhanced post display, Easy post design, Dynamic blocks
-Requires at least: 5.3
-Tested up to: 6.6
+Tags: post grid, post carousel, blog, custom post type, gutenberg blocks
+Requires at least: 5.9
+Tested up to: 7.1
 Requires PHP: 7.0
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
-=== Description ===
+Design blog posts, custom post types, WooCommerce products and LMS courses as post grids, lists and carousels with two Gutenberg blocks.
 
-Post Designer is a WordPress plugin that adds two new Gutenberg blocks: Post List and Post Carousel. The Post List block allows you to display a list of posts, while the Post Carousel block allows you to display a carousel of posts.
+== Description ==
 
+**Post Designer** adds two Gutenberg blocks to the WordPress block editor: **Post List** (a responsive post grid) and **Post Carousel** (a post slider). Use them to show your latest blog posts, a magazine-style news section, a WooCommerce product showcase or a course catalog for Tutor LMS, LearnDash and other LMS plugins, without writing code or installing a page builder.
 
-=== What can be designed using this plugin? ===
+Each block queries any public post type, so the same two blocks design **WordPress posts, custom post types, WooCommerce products and online courses**. Filter by author, category, tag or any custom taxonomy, choose the order, then style every part of the card from the block sidebar. The editor shows a live preview that matches the frontend.
 
-&#9989; Design Any Kind of Public Posts
-&#9989; Personal Blog
-&#9989; Magazine
-&#9989; WooCommerce Product
-&#9989; Blog Listing
-&#9989; Blog Carousel
-&#9989; Post Carousel
-&#9989; Post Slider
-&#9989; Content Slider
+= Two blocks for post design =
 
+* **Post List block**: a post grid with 1 to 10 columns per row and pagination, for blog pages, archives, news sections, product grids and course listings.
+* **Post Carousel block**: a responsive post slider, content slider or product carousel, with autoplay, infinite loop, dots, arrows, center mode, RTL and adjustable speed.
 
+= What you can design =
 
-=== Key Features ===
+* **Blog posts**: a recent posts grid, a related posts section, a featured posts slider or a full blog listing page.
+* **Custom post types**: portfolios, case studies, events, testimonials, team members, recipes, real estate listings and any other public custom post type.
+* **WooCommerce products**: a product grid or product carousel that shows the product price and the add to cart button.
+* **Online courses**: Tutor LMS courses, LearnDash courses and courses from other LMS plugins that register a public course post type, shown as a course grid or course carousel.
+* **Magazine and news layouts**: a news grid, category sections or a headline slider for personal blogs and magazine websites.
 
-&#9989; Post List block
-&#9989; Post Carousel block
-&#9989; Customizable settings for each block
-&#9989; Filters posts by post type, authors, taxonomies
-&#9989; Show-hide each section
-&#9989; Design customization
-&#9989; Carousel settings
-&#9989; Responsive design
-&#9989; Easy to use
-&#9989; Compatible with all major browsers
+= Query and filter options =
 
+* Choose any public post type: posts, products, courses or your own custom post type.
+* Filter by one or more authors.
+* Filter by taxonomy and terms: categories, tags, product categories, course categories or any custom taxonomy.
+* Order by date, title, ID, comment count or random, ascending or descending.
+* Set posts per page, or show all posts on one page without pagination.
 
-=== Usage ===
+= Card design options =
 
-&#9989; To use the Post List block, simply add it to a post or page like any other block. You can then customize the settings for the block, such as the number of posts to display, the order in which to display them, and the layout of the list.
+* Show or hide the featured image, title, post date, categories, excerpt, author avatar and author name.
+* Set the excerpt length and your own "Read More" text.
+* Colors and font sizes for the title, meta, categories, excerpt, read more link and author name.
+* Card background color, border and border radius.
+* Title padding, avatar size, avatar border and avatar border radius.
+* A placeholder image is shown for posts without a featured image.
 
-&#9989; To use the Post Carousel block, simply add it to a post or page like any other block. You can then customize the settings for the block, such as the number of posts to display, the order in which to display them, and the layout of the carousel.
+= Carousel settings =
 
+* Slides to show and slides to scroll.
+* First slide, rotation speed, autoplay and infinite loop.
+* Center mode, navigation dots, arrows and focus on select.
+* RTL support for right-to-left languages.
+* Responsive: shows fewer slides on tablets and phones automatically.
 
-=== Frequently Asked Questions ===
+= Fast and lightweight =
 
-= What is Post Designer =
+* Dynamic blocks rendered on the server, so lists always show your latest content and work with caching plugins.
+* The carousel script loads only on pages that contain a carousel block.
+* Each block keeps its own styles, so several post grids and carousels can be used on the same page.
+* The post grid needs no JavaScript on the frontend and no page builder.
+* Translation ready.
 
-Answer: Post Designer is a WordPress plugin that allows users to create and customize post lists and carousels with ease. It offers a range of design options and features to enhance the visual presentation of your posts.
+= Who is Post Designer for? =
 
-= How does Post Designer work? =
+Bloggers, publishers, WooCommerce store owners, course creators, agencies and developers who want a simple way to show posts, products or courses in the block editor and on block themes.
 
-Answer: Post Designer integrates seamlessly with the Gutenberg editor in WordPress. It provides custom blocks that enable users to design and style their posts using Post list and carousel blocks.
+== Installation ==
 
-= Can I customize the appearance of my post lists and carousels? =
+1. In your WordPress dashboard go to **Plugins → Add New Plugin**.
+2. Search for **Post Designer**, then click **Install Now** and **Activate**.
+3. Edit a page or post with the block editor, click the **+** inserter and search for **Post Lists** or **Post Carousel**. Both blocks are in the **Post Designer** category.
+4. Choose a post type and filters in the block sidebar, then style the cards.
 
-Answer: Absolutely! Post Designer offers extensive customization options. You can show-hide each section, change colors, typography, and more. You can filter posts using query filters.
+Manual installation: upload the `post-designer` folder to `/wp-content/plugins/` and activate the plugin from the **Plugins** screen.
 
-= Is Post Designer compatible with my theme? =
+== Frequently Asked Questions ==
 
-Answer: Post Designer is built to work with most WordPress themes that support the Gutenberg editor. It leverages the native WordPress functionality and follows best practices for compatibility. However, some theme-specific styles and configurations may affect the appearance of your post lists and carousels.
+= What is Post Designer? =
 
-= Can I display post lists and carousels on specific pages or posts only? =
+Post Designer is a free WordPress plugin that adds a Post List (post grid) block and a Post Carousel (post slider) block to the Gutenberg block editor. Use them to display blog posts, custom post types, WooCommerce products and LMS courses.
 
-Answer: Yes, you can use it as per your need.
+= Can I display custom post types? =
 
-= Does Post Designer affect the performance of my website? =
+Yes. The Post Type setting lists every public custom post type on your site, such as portfolios, events, products or courses. Filters for authors and custom taxonomies work with custom post types too.
 
-Answer: Post Designer is designed with performance in mind. It follows optimized coding practices to ensure minimal impact on your website's performance.
+= Does it work with WooCommerce? =
 
-= Is support provided for Post Designer? =
+Yes. Select the **Products** post type to build a WooCommerce product grid or product carousel. When WooCommerce is active, each product card shows the product price and the add to cart button. Filter products by product category or product tag.
 
-Answer: Yes, if you encounter any issues or have questions about the plugin, feel free to ask queries using WordPress plugin support.
+= Can I show Tutor LMS or LearnDash courses? =
 
-= Can I use Post Designer on multiple websites? =
+Yes. LMS plugins such as Tutor LMS and LearnDash register courses as a public post type. Select the course post type in the block settings to show a course grid or course carousel, and filter courses by course category, tag or instructor.
 
-Answer: Yes, it can be used on multiple sites free of cost.
+= Can I show posts from a specific category, tag or author? =
 
-= Is there a demo or documentation available for Post Designer? =
+Yes. Open the **Query** panel in the block sidebar, choose a taxonomy such as Categories or Tags, pick one or more terms and optionally select authors.
 
-Answer: Yes, please see the screenshots
+= Does it work with my theme? =
 
-= How often is Post Designer updated? =
+Post Designer works with block themes and classic themes that use the block editor. Your theme's fonts are used by default, and you can change colors, font sizes and borders from the block settings.
 
-Answer: We are committed to keeping Post Designer up to date with the latest WordPress version and ensuring compatibility with new features and improvements. We regularly release updates that include bug fixes, feature enhancements, and security patches.
+= Can I use several blocks on the same page? =
 
+Yes. Each block keeps its own query, carousel settings and styles, so you can place several post grids and post carousels on one page.
 
-=== Screenshots ===
+= Does it work with the Classic Editor? =
 
-1. Editor view of the post list block
-2. Frontend view of the post list block
-3. Editor view of the post carousel block
-4. Frontend view of the post carousel block
+No. Post Designer provides Gutenberg blocks, so the pages that use them must be edited with the block editor.
 
-=== Changelog ===
+= Will it slow down my website? =
+
+No. The blocks are rendered on the server with a standard WordPress query, the carousel script loads only on pages that contain a carousel, and the post grid needs no extra JavaScript.
+
+= Is Post Designer free? =
+
+Yes. Post Designer is free and can be used on unlimited websites.
+
+= Is Post Designer translation ready? =
+
+Yes. All text uses the `post-designer` text domain, so it can be translated on translate.wordpress.org or with a plugin such as Loco Translate.
+
+= Where can I get support? =
+
+Ask questions and report bugs in the plugin's support forum on WordPress.org.
+
+== Screenshots ==
+
+1. Post List block (post grid) settings and live preview in the block editor.
+2. Post List block on the frontend, showing a blog post grid.
+3. Post Carousel block settings and live preview in the block editor.
+4. Post Carousel block on the frontend, showing a post slider.
+
+== Changelog ==
+
+= 1.0.4 - 30 Nov, 2026 =
+* Improve: Carousel scripts and styles load only on pages with a carousel block.
+* Improve: Editor requests use the WordPress REST API client, which works with WordPress in a sub-directory.
+* Update: WordPress 7.1 compatibility.
+* Fix: Custom post types showed an empty category label.
+* Fix: WooCommerce price and add to cart button now use the correct product.
 
 = 1.0.3 - 08 Jul, 2025 =
-Improve: Performance optimized to load the post faster
-Update: WordPress 6.8 compatibility
+* Improve: Performance optimized to load the posts faster.
+* Update: WordPress 6.8 compatibility.
 
-= 1.0.2 - 15 Sep, 2024 = 
-Update: Compatibility with WordPress 6.6
+= 1.0.2 - 15 Sep, 2024 =
+* Update: Compatibility with WordPress 6.6.
 
-= 1.0.1 - 4 Oct, 2023 = 
-Improvements: Performance improved
-Fix: SeSidebar settings section re-rendering
+= 1.0.1 - 4 Oct, 2023 =
+* Improve: Performance improved.
+* Fix: Sidebar settings section re-rendering.
 
-= 1.0.0 = 
-* Plugin released
+= 1.0.0 =
+* Plugin released.
 
-=== Upgrade Notice ===
+== Upgrade Notice ==
+
+= 1.0.4 =
+Security and bug fix release: fixes author filter, ordering, pagination and carousel settings, and restricts the plugin REST API to editors. Recommended for all users.

@@ -1,10 +1,10 @@
 <?php
 /**
  * Plugin Name:       Post Designer
- * Description:       Post Designer is a WordPress plugin that adds two new Gutenberg blocks: Post List and Post Carousel. The Post List block allows you to display a list of posts, while the Post Carousel block allows you to display a carousel of posts.
+ * Description:       Design blog posts, custom post types, WooCommerce products and LMS courses as post grids, lists and carousels with two Gutenberg blocks.
  * Requires at least: 5.9
  * Requires PHP:      7.0
- * Version:           1.0.3
+ * Version:           1.0.4
  * Author:            Shewa
  * Author URI:        https://shewazone.com
  * Text Domain:       post-designer
@@ -54,6 +54,20 @@ if ( ! class_exists( 'PostDesigner' ) ) {
 		public function __construct() {
 			if ( file_exists( __DIR__ . '/vendor/autoload.php' ) ) {
 				include_once __DIR__ . '/vendor/autoload.php';
+			} else {
+				// Fallback PSR-4 autoloader when composer install has not been run.
+				spl_autoload_register(
+					function ( $class ) {
+						$prefix = 'PostDesigner\\';
+						if ( 0 !== strpos( $class, $prefix ) ) {
+							return;
+						}
+						$file = __DIR__ . '/includes/' . str_replace( '\\', '/', substr( $class, strlen( $prefix ) ) ) . '.php';
+						if ( file_exists( $file ) ) {
+							require_once $file;
+						}
+					}
+				);
 			}
 			register_activation_hook( __FILE__, array( __CLASS__, 'register_activation' ) );
 			register_deactivation_hook( __FILE__, array( __CLASS__, 'register_deactivation' ) );

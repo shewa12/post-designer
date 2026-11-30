@@ -36,19 +36,21 @@ import usePostDesigner from '../hooks/usePostDesigner';
 // Slick slider
 import Slider from "react-slick";
 import "./edit.scss";
-import { useEffect } from 'react';
 import NotFound from '../components/NotFound';
+import buildStyleVars from '../utilities/styleVars';
 
 export default function Edit({attributes, setAttributes}) {
-	const r = document.querySelector(':root');
 
 	// States
-	const blockProps = { ...useBlockProps() };
+	const blockProps = useBlockProps({
+		style: buildStyleVars('carousel', attributes),
+	});
 
 	// Attributes from hook
 	const { 
 		posts,
 		postTypes,
+		taxonomies,
 		updatePostType,
 		termsTemplate,
 		authorsTemplate,
@@ -58,6 +60,7 @@ export default function Edit({attributes, setAttributes}) {
 		updateTaxonomy,
 		updateLayout,
 		updateReadMoreText,
+		readMoreTextDraft,
 		loading,
 	} = usePostDesigner(attributes, setAttributes);
 
@@ -67,7 +70,6 @@ export default function Edit({attributes, setAttributes}) {
 
 		order, 
 		orderBy, 
-		taxonomies,
 		taxonomy,
 		dots,
 		infinite,
@@ -89,13 +91,13 @@ export default function Edit({attributes, setAttributes}) {
 		} = attributes;
 	
 	const sliderSettings = {
-		slidesToShow: Number(postPerPage),
-		slidesToScroll,
+		slidesToShow: Math.max(1, Number(postPerPage) || 1),
+		slidesToScroll: Math.max(1, Number(slidesToScroll) || 1),
 		infinite,
 		autoplay,
-		speed,
+		speed: Number(speed) || 500,
 		centerMode,
-		initialSlide,
+		initialSlide: Number(initialSlide) || 0,
 		dots,
 		arrows,
 		focusOnSelect,
@@ -104,109 +106,11 @@ export default function Edit({attributes, setAttributes}) {
 
 	const renderPostList = () => {
 		return posts.map((post) => {
-			return <PostCard post={post} attributes={attributes}/>
+			return <PostCard key={post.ID} post={post} attributes={attributes}/>
 		});
 	};
 
-	const prepareAvatarBorder = (border) => {
-		
-		let avatarBorderTop = border.top ?
-			`${border.top.width ? border.top.width : '' } ${border.top.style ? border.top.style : ''} ${border.top.color ? border.top.color: ''}` : '';
 
-		if (avatarBorderTop === '') {
-			avatarBorderTop = border.width ? border.width : '';
-			if (avatarBorderTop !== '') {
-				avatarBorderTop = `${avatarBorderTop} ${border.style ? border.style : 'solid'} ${border.color ? border.color : ''}`;
-			}
-		}
-
-		let avatarBorderRight = border.right ?
-			`${border.right.width ? border.right.width : '' } ${border.right.style ? border.right.style : ''} ${border.right.color ? border.right.color: ''}` : '';
-
-		if (avatarBorderRight === '') {
-			avatarBorderRight = border.width ? border.width : '';
-			if (avatarBorderRight !== '') {
-				avatarBorderRight = `${avatarBorderRight} ${border.style ? border.style : 'solid'} ${border.color ? border.color : ''}`;
-			}
-		}
-
-		let avatarBorderBottom = attributes.avatarBorder.bottom ?
-			`${border.bottom.width ? border.bottom.width : '' } ${border.bottom.style ? border.bottom.style : ''} ${border.bottom.color ? border.bottom.color: ''}` : '';
-
-		if (avatarBorderBottom === '') {
-			avatarBorderBottom = border.width ? border.width : '';
-			if (avatarBorderBottom !== '') {
-				avatarBorderBottom = `${avatarBorderBottom} ${border.style ? border.style : 'solid'} ${border.color ? border.color : ''}`;
-			}
-		}
-	
-		
-		let avatarBorderLeft = border.left ?
-			`${border.left.width ? border.left.width : '' } ${border.left.style ? border.left.style : ''} ${border.left.color ? border.left.color: ''}` : '';
-		
-		
-		if (avatarBorderLeft === '') {
-			avatarBorderLeft = border.width ? border.width : '';
-			if (avatarBorderLeft !== '') {
-				avatarBorderLeft = `${avatarBorderLeft} ${border.style ? border.style : 'solid'} ${border.color ? border.color : ''}`;
-			}
-		}	
-
-		return {
-			top: avatarBorderTop,
-			left: avatarBorderLeft,
-			right: avatarBorderRight,
-			bottom: avatarBorderBottom
-		}
-	}
-
-	useEffect(() => {
-		let titlePadding = Object.values(attributes.titlePadding);
-		let avatarBorder = prepareAvatarBorder(attributes.avatarBorder);
-		
-		// Card
-		r.style.setProperty('--pd-carousel-card-background-color', attributes.cardBackgroundColor);
-		r.style.setProperty('--pd-carousel-card-border', `${attributes.cardBorder}px`);
-		r.style.setProperty('--pd-carousel-card-border-radius', `${attributes.cardBorderRadius}px`);
-
-		// Title
-		r.style.setProperty('--pd-carousel-title-color', attributes.titleColor);
-		r.style.setProperty('--pd-carousel-title-font-size', `${attributes.titleFontSize}px`);
-		r.style.setProperty('--pd-carousel-title-padding', titlePadding);
-
-		// Meta
-		r.style.setProperty('--pd-carousel-meta-key-color', attributes.metaKeyColor);
-		r.style.setProperty('--pd-carousel-meta-key-font-size', `${attributes.metaKeyFontSize}px`);
-
-		r.style.setProperty('--pd-carousel-meta-value-color', attributes.metaValueColor);
-		r.style.setProperty('--pd-carousel-meta-value-font-size', `${attributes.metaValueFontSize}px`);
-
-		// Category
-		r.style.setProperty('--pd-carousel-category-label-color', attributes.categoryLabelColor);
-		r.style.setProperty('--pd-carousel-category-label-font-size', `${attributes.categoryLabelFontSize}px`);
-
-		r.style.setProperty('--pd-carousel-category-value-color', attributes.categoryValueColor);
-		r.style.setProperty('--pd-carousel-category-value-font-size', `${attributes.categoryValueFontSize}px`);
-
-		// Excerpt
-		r.style.setProperty('--pd-carousel-excerpt-color', attributes.excerptColor);
-		r.style.setProperty('--pd-carousel-excerpt-font-size', `${attributes.excerptFontSize}px`);
-		r.style.setProperty('--pd-carousel-read-more-color', attributes.readMoreColor);
-		r.style.setProperty('--pd-carousel-read-more-font-size', `${attributes.readMoreFontSize}px`);
-
-		// Avatar & Author
-		r.style.setProperty('--pd-carousel-avatar-size', `${attributes.avatarSize}px`);
-
-		r.style.setProperty('--pd-carousel-avatar-border-top', avatarBorder.top);
-		r.style.setProperty('--pd-carousel-avatar-border-right', avatarBorder.right);
-		r.style.setProperty('--pd-carousel-avatar-border-left', avatarBorder.left);
-		r.style.setProperty('--pd-carousel-avatar-border-bottom', avatarBorder.bottom);
-
-		r.style.setProperty('--pd-carousel-avatar-border-radius', `${attributes.avatarBorderRadius}%`);
-		r.style.setProperty('--pd-carousel-author-name-color', attributes.authorNameColor);
-		r.style.setProperty('--pd-carousel-author-name-font-size', `${attributes.authorNameFontSize}px`);
-
-	  }, []);
 
 
 
@@ -243,8 +147,8 @@ export default function Edit({attributes, setAttributes}) {
 					<Divider></Divider>
 					<SelectControl
 						label={ __('Taxonomy', 'post-designer') }
-						value={ taxonomy ? taxonomy : taxonomies.length ? taxonomies[0].value: '' }
-						options={ taxonomies }
+						value={ taxonomy }
+						options={ [ { value: '', label: __('— None —', 'post-designer') }, ...(taxonomies || []) ] }
 						onChange={ updateTaxonomy }
 					/>
 					<Divider></Divider>
@@ -289,7 +193,7 @@ export default function Edit({attributes, setAttributes}) {
 							isShiftStepEnabled={ true }
 							onChange={
 								(value) => { 
-									setAttributes({slidesToScroll: value}) 
+									setAttributes({slidesToScroll: Math.max(1, parseInt(value, 10) || 1)}) 
 								} 
 							}
 							shiftStep={ 1 }
@@ -304,7 +208,7 @@ export default function Edit({attributes, setAttributes}) {
 							isShiftStepEnabled={ true }
 							onChange={
 								(value) => { 
-									setAttributes({initialSlide: value}) 
+									setAttributes({initialSlide: String(Math.max(0, parseInt(value, 10) || 0))}) 
 								} 
 							}
 							shiftStep={ 1 }
@@ -346,7 +250,7 @@ export default function Edit({attributes, setAttributes}) {
 							isShiftStepEnabled={ true }
 							onChange={
 								(value) => { 
-									setAttributes({speed: value}) 
+									setAttributes({speed: Math.max(0, parseInt(value, 10) || 0)}) 
 								} 
 							}
 							shiftStep={ 100 }
@@ -430,7 +334,6 @@ export default function Edit({attributes, setAttributes}) {
 							value={ attributes.cardBackgroundColor }
 							onChange={ ( color ) => {
 								setAttributes({cardBackgroundColor: color})
-								r.style.setProperty('--pd-carousel-card-background-color', color);
 							} }
 							/>
 						</BaseControl>
@@ -445,7 +348,6 @@ export default function Edit({attributes, setAttributes}) {
 							onChange={
 								(value) => {
 									setAttributes({cardBorder: value});
-									r.style.setProperty('--pd-carousel-card-border', `${value}px`);
 								}
 							}
 						/>
@@ -460,7 +362,6 @@ export default function Edit({attributes, setAttributes}) {
 							onChange={
 								(value) => {
 									setAttributes({cardBorderRadius: value});
-									r.style.setProperty('--pd-carousel-card-border-radius', `${value}px`);
 								}
 							}
 						/>
@@ -510,7 +411,6 @@ export default function Edit({attributes, setAttributes}) {
 								value={attributes.titleColor}
 								onChange= { (value) => { 
 									setAttributes({titleColor: value});
-									r.style.setProperty('--pd-carousel-title-color', value);
 								} }
 							/>
 						</BaseControl>
@@ -524,7 +424,6 @@ export default function Edit({attributes, setAttributes}) {
 							min={0}
 							onChange={ (value) => {
 								setAttributes({titleFontSize: value});
-								r.style.setProperty('--pd-carousel-title-font-size', `${value}px`);
 							} }
 						/>
 
@@ -533,10 +432,8 @@ export default function Edit({attributes, setAttributes}) {
 						<BoxControl
 							values={ attributes.titlePadding }
 							onChange={ ( nextValues ) => {
-								let values = Object.values(nextValues).filter(v => v)
 								
 								setAttributes({titlePadding: nextValues})
-								r.style.setProperty('--pd-carousel-title-padding', Object.values(values));
 							} }
 						/>
 
@@ -567,7 +464,6 @@ export default function Edit({attributes, setAttributes}) {
 										value={attributes.metaKeyColor}
 										onChange= { (value) => { 
 											setAttributes({metaKeyColor: value});
-											r.style.setProperty('--pd-carousel-meta-key-color', value);
 										} }
 									/>
 								</BaseControl>
@@ -579,7 +475,6 @@ export default function Edit({attributes, setAttributes}) {
 									min={0}
 									onChange={ (value) => {
 										setAttributes({metaKeyFontSize: value});
-										r.style.setProperty('--pd-carousel-meta-key-font-size', `${value}px`);
 									} }
 								/>
 
@@ -592,7 +487,6 @@ export default function Edit({attributes, setAttributes}) {
 										value={attributes.metaValueColor}
 										onChange= { (value) => { 
 											setAttributes({metaValueColor: value});
-											r.style.setProperty('--pd-carousel-meta-value-color', value);
 										} }
 									/>
 								</BaseControl>
@@ -604,7 +498,6 @@ export default function Edit({attributes, setAttributes}) {
 									min={0}
 									onChange={ (value) => {
 										setAttributes({metaValueFontSize: value});
-										r.style.setProperty('--pd-carousel-meta-value-font-size', `${value}px`);
 									} }
 								/>
 							</div>
@@ -636,7 +529,6 @@ export default function Edit({attributes, setAttributes}) {
 										value={attributes.categoryLabelColor}
 										onChange= { (value) => { 
 											setAttributes({categoryLabelColor: value});
-											r.style.setProperty('--pd-carousel-category-label-color', value);
 										} }
 									/>
 								</BaseControl>
@@ -648,7 +540,6 @@ export default function Edit({attributes, setAttributes}) {
 									min={0}
 									onChange={ (value) => {
 										setAttributes({categoryLabelFontSize: value});
-										r.style.setProperty('--pd-carousel-category-label-font-size', `${value}px`);
 									} }
 								/>
 
@@ -659,7 +550,6 @@ export default function Edit({attributes, setAttributes}) {
 										value={attributes.categoryValueColor}
 										onChange= { (value) => { 
 											setAttributes({categoryValueColor: value});
-											r.style.setProperty('--pd-carousel-category-value-color', value);
 										} }
 									/>
 								</BaseControl>
@@ -671,7 +561,6 @@ export default function Edit({attributes, setAttributes}) {
 									min={0}
 									onChange={ (value) => {
 										setAttributes({categoryValueFontSize: value});
-										r.style.setProperty('--pd-carousel-category-value-font-size', `${value}px`);
 									} }
 								/>
 
@@ -713,7 +602,6 @@ export default function Edit({attributes, setAttributes}) {
 										value={attributes.excerptColor}
 										onChange= { (value) => { 
 											setAttributes({excerptColor: value});
-											r.style.setProperty('--pd-carousel-excerpt-color', value);
 										} }
 									/>
 								</BaseControl>
@@ -725,7 +613,6 @@ export default function Edit({attributes, setAttributes}) {
 									min={0}
 									onChange={ (value) => {
 										setAttributes({excerptFontSize: value});
-										r.style.setProperty('--pd-carousel-excerpt-font-size', `${value}px`);
 									} }
 								/>
 
@@ -733,7 +620,7 @@ export default function Edit({attributes, setAttributes}) {
 
 								<InputControl
 									label={ __('Read More Text', 'post-designer') }
-									value={ attributes.readMoreText }
+									value={ readMoreTextDraft }
 									onChange={ updateReadMoreText }
 								/>
 
@@ -742,7 +629,6 @@ export default function Edit({attributes, setAttributes}) {
 										value={attributes.readMoreColor}
 										onChange= { (value) => { 
 											setAttributes({readMoreColor: value});
-											r.style.setProperty('--pd-carousel-read-more-color', value);
 										} }
 									/>
 								</BaseControl>
@@ -754,7 +640,6 @@ export default function Edit({attributes, setAttributes}) {
 									min={0}
 									onChange={ (value) => {
 										setAttributes({readMoreFontSize: value});
-										r.style.setProperty('--pd-carousel-read-more-font-size', `${value}px`);
 									} }
 								/>
 
@@ -788,19 +673,13 @@ export default function Edit({attributes, setAttributes}) {
 									min={10}
 									onChange={ (value) => {
 										setAttributes({avatarSize: value});
-										r.style.setProperty('--pd-carousel-avatar-size', `${value}px`);
 									} }
 								/>
 
 								<BorderBoxControl
-									label={ __( 'Borders', 'post-signer' ) }
+									label={ __( 'Borders', 'post-designer' ) }
 									onChange={ (value) => {
 										setAttributes( {avatarBorder: value} );
-										let avatarBorder = prepareAvatarBorder(value);
-										r.style.setProperty('--pd-carousel-avatar-border-top', avatarBorder.top);
-										r.style.setProperty('--pd-carousel-avatar-border-left', avatarBorder.left);
-										r.style.setProperty('--pd-carousel-avatar-border-right', avatarBorder.right);
-										r.style.setProperty('--pd-carousel-avatar-border-bottom', avatarBorder.bottom);
 									} }
 									value={ attributes.avatarBorder }
 								/>
@@ -812,7 +691,6 @@ export default function Edit({attributes, setAttributes}) {
 									min={0}
 									onChange={ (value) => {
 										setAttributes({avatarBorderRadius: value});
-										r.style.setProperty('--pd-carousel-avatar-border-radius', `${value}%`);
 									} }
 								/>
 
@@ -840,7 +718,6 @@ export default function Edit({attributes, setAttributes}) {
 										value={attributes.authorNameColor}
 										onChange= { (value) => { 
 											setAttributes({authorNameColor: value});
-											r.style.setProperty('--pd-carousel-author-name-color', value);
 										} }
 									/>
 								</BaseControl>
@@ -852,7 +729,6 @@ export default function Edit({attributes, setAttributes}) {
 									min={0}
 									onChange={ (value) => {
 										setAttributes({authorNameFontSize: value});
-										r.style.setProperty('--pd-carousel-author-name-font-size', `${value}px`);
 									} }
 								/>
 							</div>

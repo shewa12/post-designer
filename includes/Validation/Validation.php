@@ -45,7 +45,7 @@ class Validation {
 						}
 						break;
 					case 'numeric':
-						if ( ! self::is_numeric( $data[ $key ] ) ) {
+						if ( ! self::has_key( $key, $data ) || ! self::is_numeric( $data[ $key ] ) ) {
 							$validation_pass     = false;
 							$validation_errors[] = $key . __( ' is not numeric', 'post-designer' );
 						}
@@ -70,8 +70,8 @@ class Validation {
 	 *
 	 * @return boolean
 	 */
-	public static function is_numeric( string $value ): bool {
-		return is_numeric( $value );
+	public static function is_numeric( $value ): bool {
+		return is_scalar( $value ) && is_numeric( $value );
 	}
 
 	/**
@@ -81,7 +81,7 @@ class Validation {
 	 *
 	 * @return boolean
 	 */
-	public static function is_empty( string $value ): bool {
+	public static function is_empty( $value ): bool {
 		return empty( $value ) ? true : false;
 	}
 
