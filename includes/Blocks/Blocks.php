@@ -10,6 +10,7 @@
 namespace PostDesigner\Blocks;
 
 use PostDesigner;
+use PostDesigner\Enqueue\Enqueue;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -20,7 +21,26 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Blocks {
 
+	/**
+	 * Plugin meta data
+	 *
+	 * @var array
+	 */
 	private static $plugin_data;
+
+	/**
+	 * Excerpt length used by the active excerpt filter
+	 *
+	 * @var int
+	 */
+	private static $excerpt_length = 20;
+
+	/**
+	 * Read more text used by the active excerpt filter
+	 *
+	 * @var string
+	 */
+	private static $read_more_text = '';
 
 	/**
 	 * Register hooks
@@ -53,10 +73,6 @@ class Blocks {
 				)
 			);
 		}
-
-		register_block_type(
-			self::$plugin_data['plugin_path'] . 'build/test'
-		);
 	}
 
 	/**
@@ -89,19 +105,9 @@ class Blocks {
 	 * @return string
 	 */
 	public static function render_list( $attrs ) {
-		self::excerpt_filter( $attrs['excerptLength'], $attrs['readMoreText'] );
-
-		$post_list_template = trailingslashit( self::$plugin_data['templates'] ) . 'post-list.php';
-		ob_start();
-		if ( file_exists( $post_list_template ) ) {
-			include $post_list_template;
-		} else {
-			echo esc_html( $post_list_template ) . esc_html__( 'not found', 'post-designer' );
-		}
-
 		return apply_filters(
 			'post_designer_list_template',
-			ob_get_clean()
+			self::render_template( 'post-list.php', $attrs )
 		);
 	}
 
@@ -115,67 +121,99 @@ class Blocks {
 	 * @return string
 	 */
 	public static function render_carousel( $attrs ) {
-		self::excerpt_filter( $attrs['excerptLength'], $attrs['readMoreText'] );
-
-		$post_carousel_template = trailingslashit( self::$plugin_data['templates'] ) . 'post-carousel.php';
-		ob_start();
-		if ( file_exists( $post_carousel_template ) ) {
-			include $post_carousel_template;
-		} else {
-			echo esc_html( $post_carousel_template ) . esc_html__( 'not found', 'post-designer' );
-		}
+		Enqueue::enqueue_carousel_assets();
 
 		return apply_filters(
 			'post_designer_carousel_template',
-			ob_get_clean()
+			self::render_template( 'post-carousel.php', $attrs )
 		);
+	}
+
+	/**
+	 * Include a template with the excerpt filters applied only while rendering
+	 *
+	 * @since 1.0.4
+	 *
+	 * @param string $template template file name.
+	 * @param array  $attrs block attributes.
+	 *
+	 * @return string
+	 */
+	private static function render_template( string $template, $attrs ): string {
+		$attrs = is_array( $attrs ) ? $attrs : array();
+		$file  = trailingslashit( self::$plugin_data['templates'] ) . $template;
+
+		if ( ! file_exists( $file ) ) {
+			return esc_html( $file ) . ' ' . esc_html__( 'not found', 'post-designer' );
+		}
+
+		self::add_excerpt_filters( $attrs['excerptLength'] ?? 20, $attrs['readMoreText'] ?? '' );
+
+		ob_start();
+		include $file;
+		$html = ob_get_clean();
+
+		self::remove_excerpt_filters();
+
+		return $html;
 	}
 
 	/**
 	 * Filter excerpt length & read more text
 	 *
-	 * @since 1.0.0
+	 * Call remove_excerpt_filters() once done, so that excerpts outside
+	 * of the block are not affected.
 	 *
-	 * @param int $length excerpt word length.
+	 * @since 1.0.4
 	 *
-	 * @return void
-	 */
-	public static function excerpt_filter( $length = 20, $read_more_text = '' ) {
-		if ( '' === $read_more_text ) {
-			$read_more_text = __( 'Read More...', 'post_designer' );
-		}
-
-		add_filter(
-			'excerpt_length',
-			function() use ( $length ) {
-				return $length;
-			}
-		);
-
-		self::read_more_filter( $read_more_text );
-	}
-
-	/**
-	 * Filter read more text on excerpt
-	 *
-	 * @since 1.0.0
-	 *
+	 * @param int    $length excerpt word length.
 	 * @param string $read_more_text read more text.
 	 *
 	 * @return void
 	 */
-	public static function read_more_filter( $read_more_text ) {
-		add_filter(
-			'excerpt_more',
-			function ( $more ) use ( $read_more_text ) {
-				if ( ! is_single() ) {
-					$more = sprintf( '<a class="pd-read-more" href="%1$s"> %2$s</a>',
-						get_permalink( get_the_ID() ),
-						$read_more_text
-					);
-				}
-				return $more;
-			}
+	public static function add_excerpt_filters( $length = 20, $read_more_text = '' ) {
+		self::$excerpt_length = absint( $length );
+		self::$read_more_text = '' === (string) $read_more_text ? __( 'Read More...', 'post-designer' ) : (string) $read_more_text;
+
+		add_filter( 'excerpt_length', __CLASS__ . '::filter_excerpt_length', PHP_INT_MAX );
+		add_filter( 'excerpt_more', __CLASS__ . '::filter_excerpt_more', PHP_INT_MAX );
+	}
+
+	/**
+	 * Remove excerpt filters added by add_excerpt_filters()
+	 *
+	 * @since 1.0.4
+	 *
+	 * @return void
+	 */
+	public static function remove_excerpt_filters() {
+		remove_filter( 'excerpt_length', __CLASS__ . '::filter_excerpt_length', PHP_INT_MAX );
+		remove_filter( 'excerpt_more', __CLASS__ . '::filter_excerpt_more', PHP_INT_MAX );
+	}
+
+	/**
+	 * Excerpt length filter callback
+	 *
+	 * @since 1.0.4
+	 *
+	 * @return int
+	 */
+	public static function filter_excerpt_length() {
+		return self::$excerpt_length;
+	}
+
+	/**
+	 * Excerpt more filter callback
+	 *
+	 * @since 1.0.4
+	 *
+	 * @return string
+	 */
+	public static function filter_excerpt_more() {
+		return sprintf(
+			' <a class="pd-read-more" href="%1$s">%2$s</a>',
+			esc_url( get_permalink( get_the_ID() ) ),
+			esc_html( self::$read_more_text )
 		);
 	}
 }

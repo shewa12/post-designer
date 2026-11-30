@@ -2,7 +2,7 @@ import { __ } from '@wordpress/i18n';
 
 const PostCard = ( {post, attributes} ) => {
 
-    const { ID, display_name, avatar, user_login, description } = post.author;
+    const { display_name, avatar, description } = post.author || {};
     return(
 	    <div className="pd-card">
 
@@ -77,7 +77,7 @@ const PostCard = ( {post, attributes} ) => {
 							<div className="pd-post-author-info">
 								<span>{ __( 'By ', 'post-designer' ) }</span>
 								<strong>
-									{ display_name ? display_name : user_login }
+									{ display_name }
 								</strong>
 								<p>
 								{ description }

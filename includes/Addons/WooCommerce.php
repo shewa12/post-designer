@@ -82,7 +82,7 @@ class WooCommerce {
 			return '';
 		}
 
-		$product      = wc_get_product();
+		$product      = wc_get_product( $post_id );
 		$product_info = '';
 
 		if ( $product ) {

@@ -54,6 +54,20 @@ if ( ! class_exists( 'PostDesigner' ) ) {
 		public function __construct() {
 			if ( file_exists( __DIR__ . '/vendor/autoload.php' ) ) {
 				include_once __DIR__ . '/vendor/autoload.php';
+			} else {
+				// Fallback PSR-4 autoloader when composer install has not been run.
+				spl_autoload_register(
+					function ( $class ) {
+						$prefix = 'PostDesigner\\';
+						if ( 0 !== strpos( $class, $prefix ) ) {
+							return;
+						}
+						$file = __DIR__ . '/includes/' . str_replace( '\\', '/', substr( $class, strlen( $prefix ) ) ) . '.php';
+						if ( file_exists( $file ) ) {
+							require_once $file;
+						}
+					}
+				);
 			}
 			register_activation_hook( __FILE__, array( __CLASS__, 'register_activation' ) );
 			register_deactivation_hook( __FILE__, array( __CLASS__, 'register_deactivation' ) );

@@ -36,17 +36,9 @@
 			"type": "string",
 			"default": "DESC"
 		},
-		"taxonomies": {
-			"type": "array",
-			"default": []
-		},
 		"taxonomy": {
 			"type": "string",
 			"default": ""
-		},
-		"terms": {
-			"type": "string",
-			"default": []
 		},
 		"selectedTerms": {
 			"type": "array",
@@ -81,7 +73,7 @@
 			"default": false
 		},
 		"speed": {
-			"type": "boolean",
+			"type": "number",
 			"default": 500
 		},
 		"slidesToScroll": {
