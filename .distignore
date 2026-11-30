@@ -29,3 +29,7 @@ node_modules
 *.zip
 screenshot-1.png
 screenshot-2.png
+readme.md
+CLAUDE.md
+pnpm-lock.yaml
+package-lock.json
