@@ -136,25 +136,11 @@ Ask questions and report bugs in the plugin's support forum on WordPress.org.
 == Changelog ==
 
 = 1.0.4 - 30 Nov, 2026 =
-* Security: The plugin REST API is now only available to users who can edit posts, and no longer exposes author email addresses.
-* Security: Escaped titles, author names, links and the read more text in block output.
-* Fix: Author filter did not work on the frontend.
-* Fix: Order by setting was ignored in the editor preview.
-* Fix: Frontend pagination used the wrong arguments and broke the theme's own pagination. Pagination on a static front page now works.
-* Fix: Editor pagination jumped to the wrong page and could go below page 1.
-* Fix: Taxonomy filter was always empty in the carousel block, and the first taxonomy could not be selected.
-* Fix: Carousel speed was not saved or applied, the RTL attribute broke the markup, and every carousel on a page used the first carousel's settings.
-* Fix: Post date showed the time instead of the date.
-* Fix: Several blocks on the same page now keep their own styles.
-* Fix: Excerpt length and read more text no longer affect excerpts outside the block.
-* Fix: Avatar border color was lost, and the editor could crash when switching between linked and split borders.
-* Fix: Changing the post type now resets the taxonomy, term and author filters, and changing a filter returns to page 1.
-* Fix: Read more text input no longer drops typed characters.
-* Fix: Custom post types showed an empty category label.
-* Fix: WooCommerce price and add to cart button now use the correct product.
 * Improve: Carousel scripts and styles load only on pages with a carousel block.
 * Improve: Editor requests use the WordPress REST API client, which works with WordPress in a sub-directory.
 * Update: WordPress 7.1 compatibility.
+* Fix: Custom post types showed an empty category label.
+* Fix: WooCommerce price and add to cart button now use the correct product.
 
 = 1.0.3 - 08 Jul, 2025 =
 * Improve: Performance optimized to load the posts faster.
