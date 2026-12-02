@@ -2,6 +2,7 @@
  * The following styles get applied both editor & frontend.
  */
 @import "../scss/post-carousel-vars";
+@import "../scss/card";
 
 .wp-block-post-designer-carousel {
 	.pd-card-row {
@@ -53,100 +54,23 @@
 			grid-template-columns: repeat(10, 1fr);
 			gap: 10px;
 		}
-		.pd-card {
-			border: var(--pd-carousel-card-border) solid #e3e3e3;
-			border-radius: var(--pd-carousel-card-border-radius);
-			background-color: var(--pd-carousel-card-background-color) !important;
-			& img {
-				border-top-left-radius: 10px;
-				border-top-right-radius: 10px;
-			}
-			.pd-card-body {
-				.pd-post-title {
-					margin: 20px 0px !important;
-					a {
-						color: var(--pd-carousel-title-color) !important;
-						padding: var(--pd-carousel-title-padding) !important;
-						font-size: var(--pd-carousel-title-font-size) !important;
-						
-					}
-				}
-				padding: 10px;
-				.pd-post-categories {
-					display: flex;
-					column-gap: 10px;
-				}
-				.pd-post-meta,
-				.pd-post-categories,
-				.pd-post-categories a {
-					font-style: italic;
-					font-size: 13px;
-				}
-				.pd-post-categories a:not(last-child) {
-					padding-right: 5px;
-				}
-				.pd-post-meta {
-					.pd-post-meta-key {
-						color: var(--pd-carousel-meta-key-color) !important;
-						font-size: var(--pd-carousel-meta-key-font-size) !important;
-					}
-					.pd-post-meta-value {
-						color: var(--pd-carousel-meta-value-color) !important;
-						font-size: var(--pd-carousel-meta-value-font-size) !important;
-					}
-				}
-				.pd-post-categories {
-					.pd-post-category-key {
-						color: var(--pd-carousel-category-label-color) !important;
-						font-size: var(--pd-carousel-category-label-font-size) !important;
-					}
-					.pd-post-category-value {
-						a {
-							color: var(--pd-carousel-category-value-color) !important;
-							font-size: var(--pd-carousel-category-value-font-size) !important;
-						}	
-					}
-					div {
-						display: flex;
-						flex-wrap: wrap;
-					}
-				}
-				.pd-post-content {
-					margin: 20px 0px !important;
-					p {
-						color: var(--pd-carousel-excerpt-color) !important;
-						font-size: var(--pd-carousel-excerpt-font-size) !important;
-						a {
-							color: var(--pd-carousel-read-more-color) !important;
-							font-size: var(--pd-carousel-read-more-font-size) !important;
-						}
-					}
+		@include pd-card( carousel );
 
-				}
-			}
-			.pd-card-footer {
-				padding: 10px;
-			}
-			.pd-post-author {
-				display: flex;
-				column-gap: 20px;
-			}
-			.pd-post-author img {
-				max-width: var(--pd-carousel-avatar-size) !important;
-				max-height: var(--pd-carousel-avatar-size) !important;
-				border-top: var(--pd-carousel-avatar-border-top) !important;
-				border-left: var(--pd-carousel-avatar-border-left) !important;
-				border-right: var(--pd-carousel-avatar-border-right) !important;
-				border-bottom: var(--pd-carousel-avatar-border-bottom) !important;
-				border-radius: var(--pd-carousel-avatar-border-radius) !important;
-			}
-			.pd-post-author-info {
-				strong {
-					color: var(--pd-carousel-author-name-color) !important;
-					font-size: var(--pd-carousel-author-name-font-size) !important;
-				}
+		// Equal-height slides, so author footers line up across the carousel.
+		// Depending on the slick version the card is the slide itself, or sits
+		// inside class-less wrapper divs (react-slick in the editor); only those
+		// wrappers are stretched, never the card's own sections.
+		.slick-track {
+			display: flex;
+		}
+		.slick-slide {
+			height: auto;
+			> div:not([class]),
+			> div:not([class]) > div:not([class]) {
+				height: 100%;
 			}
 		}
+
 		.pd-ratio-16x9 {
 			padding-top: 56.25%;
 			img {

@@ -213,6 +213,18 @@
 		"authorNameFontSize": {
 			"type": "number",
 			"default": 14
+		},
+		"authorLabelText": {
+			"type": "string",
+			"default": ""
+		},
+		"authorLabelColor": {
+			"type": "string",
+			"default": ""
+		},
+		"authorLabelFontSize": {
+			"type": "number",
+			"default": 14
 		}
 	},
 	"editorScript": "file:./index.js",

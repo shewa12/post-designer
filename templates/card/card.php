@@ -17,7 +17,7 @@ $default_thumbnail = $meta_data['assets'] . 'images/thumbnail.svg';
 $author_avatar_url = get_avatar_url(
 	get_the_author_meta( 'ID' ),
 	array(
-		'size'    => 50,
+		'size'    => max( 50, min( 500, (int) ( $attrs['avatarSize'] ?? 50 ) ) ) * 2,
 		'default' => 'mysteryman',
 	)
 );
@@ -39,6 +39,12 @@ if ( 'post' !== $post_type ) {
 $has_category = 'post' === $post_type ? has_category() : '' !== $custom_categories;
 
 $author_name = get_the_author();
+
+// Label before the author name: the block's custom text, or the translated default.
+$author_label = trim( sanitize_text_field( (string) ( $attrs['authorLabelText'] ?? '' ) ) );
+if ( '' === $author_label ) {
+	$author_label = trim( __( 'By ', 'post-designer' ) );
+}
 
 ?>
 <div class="pd-card">
@@ -116,19 +122,15 @@ $author_name = get_the_author();
 	<div class="pd-card-footer">
 		<div class="pd-post-author">
 			<?php if ( $attrs['showAvatar'] ) : ?>
-				<a href="<?php echo esc_url( get_author_posts_url( (int) get_the_author_meta( 'ID' ) ) ); ?>" class="pd-btn pd-btn-outline-primary pd-btn-md pd-btn-block " target="_self">
-					<img src="<?php echo esc_url( $author_avatar_url ); ?>" alt="<?php echo esc_attr( $author_name ); ?>">
+				<a href="<?php echo esc_url( get_author_posts_url( (int) get_the_author_meta( 'ID' ) ) ); ?>" class="pd-post-author-avatar">
+					<img src="<?php echo esc_url( $author_avatar_url ); ?>" alt="<?php echo esc_attr( $author_name ); ?>" loading="lazy" decoding="async">
 				</a>
 			<?php endif; ?>
 
 			<?php if ( $attrs['showAuthor'] ) : ?>
 				<div class="pd-post-author-info">
-					<span>
-						<?php esc_html_e( 'By ', 'post-designer' ); ?>
-					</span>
-					<strong>
-						<?php echo esc_html( $author_name ); ?>
-					</strong>
+					<span class="pd-post-author-label"><?php echo esc_html( $author_label ); ?></span>
+					<strong class="pd-post-author-name"><?php echo esc_html( $author_name ); ?></strong>
 				</div>
 			<?php endif; ?>
 		</div>

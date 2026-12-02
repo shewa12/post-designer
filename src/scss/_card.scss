@@ -1,0 +1,156 @@
+/**
+ * Card styles shared by the list and carousel blocks.
+ *
+ * Design values come from the block's --pd-{prefix}-* custom properties.
+ * No !important on design properties: the selectors are specific enough to
+ * beat typical theme rules, and block "Additional CSS" (see
+ * Utilities::custom_css_class()) must be able to override them.
+ *
+ * @param {string} $p Block prefix: list | carousel.
+ */
+@mixin pd-card( $p ) {
+
+	.pd-card {
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		box-sizing: border-box;
+		border: var(--pd-#{$p}-card-border) solid #e3e3e3;
+		border-radius: var(--pd-#{$p}-card-border-radius);
+		background-color: var(--pd-#{$p}-card-background-color);
+
+		.pd-post-thumbnail img {
+			border-top-left-radius: var(--pd-#{$p}-card-border-radius);
+			border-top-right-radius: var(--pd-#{$p}-card-border-radius);
+		}
+
+		.pd-card-body {
+			// Fill the free height so the author footer lines up across cards in a row.
+			flex: 1 1 auto;
+			padding: 10px;
+
+			.pd-post-title {
+				margin: 20px 0;
+
+				a {
+					color: var(--pd-#{$p}-title-color);
+					padding: var(--pd-#{$p}-title-padding);
+					font-size: var(--pd-#{$p}-title-font-size);
+				}
+			}
+
+			.pd-post-meta,
+			.pd-post-categories,
+			.pd-post-categories a {
+				font-style: italic;
+				font-size: 13px;
+			}
+
+			.pd-post-meta {
+				.pd-post-meta-key {
+					color: var(--pd-#{$p}-meta-key-color);
+					font-size: var(--pd-#{$p}-meta-key-font-size);
+				}
+
+				.pd-post-meta-value {
+					color: var(--pd-#{$p}-meta-value-color);
+					font-size: var(--pd-#{$p}-meta-value-font-size);
+				}
+			}
+
+			.pd-post-categories {
+				display: flex;
+				column-gap: 10px;
+
+				a:not(:last-child) {
+					padding-right: 5px;
+				}
+
+				.pd-post-category-key {
+					color: var(--pd-#{$p}-category-label-color);
+					font-size: var(--pd-#{$p}-category-label-font-size);
+				}
+
+				.pd-post-category-value a {
+					color: var(--pd-#{$p}-category-value-color);
+					font-size: var(--pd-#{$p}-category-value-font-size);
+				}
+
+				div {
+					display: flex;
+					flex-wrap: wrap;
+				}
+			}
+
+			.pd-post-content {
+				margin: 20px 0;
+
+				p {
+					color: var(--pd-#{$p}-excerpt-color);
+					font-size: var(--pd-#{$p}-excerpt-font-size);
+
+					a {
+						color: var(--pd-#{$p}-read-more-color);
+						font-size: var(--pd-#{$p}-read-more-font-size);
+					}
+				}
+			}
+		}
+
+		.pd-card-footer {
+			padding: 10px;
+		}
+
+		// Avatar, "By" label and name: one row, avatar centred against the text,
+		// label and name sharing a baseline whatever their font sizes.
+		.pd-post-author {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			min-width: 0;
+		}
+
+		.pd-post-author-avatar {
+			display: inline-flex;
+			flex: 0 0 auto;
+			line-height: 0;
+		}
+
+		.pd-post-author-avatar img {
+			display: block;
+			box-sizing: border-box;
+			width: var(--pd-#{$p}-avatar-size);
+			height: var(--pd-#{$p}-avatar-size);
+			max-width: none;
+			margin: 0;
+			object-fit: cover;
+			border-top: var(--pd-#{$p}-avatar-border-top);
+			border-right: var(--pd-#{$p}-avatar-border-right);
+			border-bottom: var(--pd-#{$p}-avatar-border-bottom);
+			border-left: var(--pd-#{$p}-avatar-border-left);
+			border-radius: var(--pd-#{$p}-avatar-border-radius);
+		}
+
+		.pd-post-author-info {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: baseline;
+			column-gap: 0.35em;
+			row-gap: 2px;
+			min-width: 0;
+			margin: 0;
+			line-height: 1.2;
+		}
+
+		.pd-post-author-label {
+			color: var(--pd-#{$p}-author-label-color, inherit);
+			font-size: var(--pd-#{$p}-author-label-font-size, 14px);
+		}
+
+		.pd-post-author-name {
+			color: var(--pd-#{$p}-author-name-color);
+			font-size: var(--pd-#{$p}-author-name-font-size);
+			overflow-wrap: anywhere;
+		}
+	}
+}

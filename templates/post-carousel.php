@@ -17,6 +17,7 @@ $the_query = new WP_Query( $args );
 
 $wrapper_attributes = get_block_wrapper_attributes(
 	array(
+		'class' => Utilities::custom_css_class( 'carousel', $attrs ),
 		'style' => Utilities::style_vars( 'carousel', $attrs ),
 	)
 );

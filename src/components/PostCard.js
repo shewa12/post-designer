@@ -2,7 +2,7 @@ import { __ } from '@wordpress/i18n';
 
 const PostCard = ( {post, attributes} ) => {
 
-    const { display_name, avatar, description } = post.author || {};
+    const { display_name, avatar } = post.author || {};
     return(
 	    <div className="pd-card">
 
@@ -22,7 +22,7 @@ const PostCard = ( {post, attributes} ) => {
 				{
 					attributes.showTitle ?
 					<h3 className="pd-post-title" title={ post.post_title }>
-						<a href="#" target="_parent" style={ {color: attributes.titleColor} } dangerouslySetInnerHTML={ {__html: post.post_title} }>
+						<a href="#" target="_parent" dangerouslySetInnerHTML={ {__html: post.post_title} }>
 						</a>
 	            	</h3>
 				: ''
@@ -67,7 +67,7 @@ const PostCard = ( {post, attributes} ) => {
 					<div className="pd-post-author">
 						{
 							attributes.showAvatar ?
-							<a href="#" className="pd-btn pd-btn-outline-primary pd-btn-md pd-btn-block " target="_self">
+							<a href="#" className="pd-post-author-avatar">
 								<img src={ avatar } alt={ display_name } />
 							</a>
 							: ''
@@ -75,13 +75,8 @@ const PostCard = ( {post, attributes} ) => {
 						{
 							attributes.showAuthor ?
 							<div className="pd-post-author-info">
-								<span>{ __( 'By ', 'post-designer' ) }</span>
-								<strong>
-									{ display_name }
-								</strong>
-								<p>
-								{ description }
-								</p>
+								<span className="pd-post-author-label">{ ( attributes.authorLabelText || '' ).trim() || __( 'By ', 'post-designer' ).trim() }</span>
+								<strong className="pd-post-author-name">{ display_name }</strong>
 							</div>
 							:''
 						}

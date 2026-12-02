@@ -82,6 +82,8 @@ const buildStyleVars = (prefix, attributes) => {
 				: `${attributes.avatarBorderRadius}%`,
 		'author-name-color': attributes.authorNameColor,
 		'author-name-font-size': px(attributes.authorNameFontSize),
+		'author-label-color': attributes.authorLabelColor,
+		'author-label-font-size': px(attributes.authorLabelFontSize),
 	};
 
 	const style = {};

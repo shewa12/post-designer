@@ -13,6 +13,7 @@ import {
 	ColorPalette,
 	BaseControl,
 	RangeControl,
+	TextControl,
 	__experimentalBoxControl as BoxControl,
 	__experimentalInputControl as InputControl,
 	__experimentalBorderBoxControl as BorderBoxControl,
@@ -34,11 +35,14 @@ import usePostDesigner from "../hooks/usePostDesigner";
 import Pagination from "../components/Pagination";
 import NotFound from "../components/NotFound";
 import buildStyleVars from "../utilities/styleVars";
+import getCustomCss from "../utilities/customCss";
 
 export default function Edit({ attributes, setAttributes }) {
 
 	// States
+	const customCss = getCustomCss("list", attributes);
 	const blockProps = useBlockProps({
+		className: customCss.className || undefined,
 		style: buildStyleVars("list", attributes),
 	});
 
@@ -96,6 +100,7 @@ export default function Edit({ attributes, setAttributes }) {
 
 	return (
 		<div {...blockProps}>
+			{customCss.css ? <style>{customCss.css}</style> : null}
 			<InspectorControls key={"settings"}>
 				<Panel>
 					<PanelBody title={__("General", "post-designer")} initialOpen={true}>
@@ -553,6 +558,36 @@ export default function Edit({ attributes, setAttributes }) {
 									min={0}
 									onChange={(value) => {
 										setAttributes({ authorNameFontSize: value });
+									}}
+								/>
+
+								<TextControl
+									label={__("Label Text", "post-designer")}
+									help={__("Shown before the author name. Leave empty to use \"By\".", "post-designer")}
+									value={attributes.authorLabelText}
+									placeholder={__("By ", "post-designer").trim()}
+									onChange={(value) => {
+										setAttributes({ authorLabelText: value });
+									}}
+								/>
+
+								<BaseControl label={__("Label Color", "post-designer")}>
+									<ColorPalette
+										value={attributes.authorLabelColor}
+										onChange={(value) => {
+											setAttributes({ authorLabelColor: value || "" });
+										}}
+									/>
+								</BaseControl>
+
+								<RangeControl
+									value={attributes.authorLabelFontSize}
+									label={__("Label Font Size", "post-designer")}
+									help={__("Size of the \"By\" text before the author name.", "post-designer")}
+									max={100}
+									min={8}
+									onChange={(value) => {
+										setAttributes({ authorLabelFontSize: value });
 									}}
 								/>
 							</div>

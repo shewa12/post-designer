@@ -33,6 +33,21 @@ class Utilities {
 	const MAX_POSTS_PER_PAGE = 100;
 
 	/**
+	 * Style handle that carries each block's re-scoped "Additional CSS".
+	 *
+	 * @since 1.0.5
+	 */
+	const CUSTOM_CSS_HANDLE = 'post-designer-custom-css';
+
+	/**
+	 * How many times the per-block class repeats in the custom CSS selector.
+	 * Five classes plus the block class outrank the plugin's own card rules.
+	 *
+	 * @since 1.0.5
+	 */
+	const CUSTOM_CSS_WEIGHT = 5;
+
+	/**
 	 * Prepare args for WP_Query from the block attributes
 	 *
 	 * @since v1.0.0
@@ -287,6 +302,8 @@ class Utilities {
 			'avatar-border-radius'     => isset( $attrs['avatarBorderRadius'] ) ? (float) $attrs['avatarBorderRadius'] . '%' : '',
 			'author-name-color'        => $attrs['authorNameColor'] ?? '',
 			'author-name-font-size'    => $px( 'authorNameFontSize' ),
+			'author-label-color'       => $attrs['authorLabelColor'] ?? '',
+			'author-label-font-size'   => $px( 'authorLabelFontSize' ),
 		);
 
 		$style = '';
@@ -300,5 +317,83 @@ class Utilities {
 		}
 
 		return $style;
+	}
+
+	/**
+	 * Apply the block's "Additional CSS" (block editor → Advanced) with enough weight.
+	 *
+	 * WordPress scopes block custom CSS as `:root :where(.wp-custom-css-x …)`,
+	 * which has almost no specificity, so it loses to this plugin's card rules.
+	 * The same CSS is printed again here, nested under the block class plus a
+	 * class repeated CUSTOM_CSS_WEIGHT times. src/utilities/customCss.js does
+	 * the same in the editor.
+	 *
+	 * @since 1.0.5
+	 *
+	 * @param string $prefix list | carousel.
+	 * @param array  $attrs  Block attributes.
+	 *
+	 * @return string Class to add to the block wrapper ('' when there is no custom CSS).
+	 */
+	public static function custom_css_class( string $prefix, array $attrs ): string {
+		$css = self::block_custom_css( $attrs );
+		if ( '' === $css ) {
+			return '';
+		}
+
+		$class    = 'pd-css-' . substr( md5( $prefix . '|' . $css ), 0, 10 );
+		$selector = '.wp-block-post-designer-' . sanitize_key( $prefix ) . str_repeat( '.' . $class, self::CUSTOM_CSS_WEIGHT );
+		$rule     = $selector . '{' . $css . '}';
+
+		if ( ! wp_style_is( self::CUSTOM_CSS_HANDLE, 'registered' ) ) {
+			wp_register_style( self::CUSTOM_CSS_HANDLE, false, array(), null ); // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion -- Inline-only style.
+		}
+
+		$added = wp_styles()->get_data( self::CUSTOM_CSS_HANDLE, 'after' );
+		if ( ! is_array( $added ) || ! in_array( $rule, $added, true ) ) {
+			wp_add_inline_style( self::CUSTOM_CSS_HANDLE, $rule );
+		}
+
+		// Rendered inside the content: block themes print it in <head>, classic themes in the footer.
+		wp_enqueue_style( self::CUSTOM_CSS_HANDLE );
+
+		return $class;
+	}
+
+	/**
+	 * The block's custom CSS, or '' when missing or unsafe to wrap.
+	 *
+	 * Saving custom CSS already requires the edit_css capability (core strips it
+	 * otherwise). This only guards the wrapper: no HTML markup (core's own check)
+	 * and braces must balance without closing the wrapper early.
+	 *
+	 * @since 1.0.5
+	 *
+	 * @param array $attrs Block attributes.
+	 *
+	 * @return string
+	 */
+	private static function block_custom_css( array $attrs ): string {
+		$css = $attrs['style']['css'] ?? '';
+		if ( ! is_string( $css ) ) {
+			return '';
+		}
+
+		$css = trim( $css );
+		if ( '' === $css || preg_match( '#</?\w+#', $css ) ) {
+			return '';
+		}
+
+		$depth  = 0;
+		$length = strlen( $css );
+		for ( $i = 0; $i < $length; $i++ ) {
+			if ( '{' === $css[ $i ] ) {
+				++$depth;
+			} elseif ( '}' === $css[ $i ] && --$depth < 0 ) {
+				return '';
+			}
+		}
+
+		return 0 === $depth ? $css : '';
 	}
 }
