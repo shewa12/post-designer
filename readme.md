@@ -7,7 +7,7 @@ Design blog posts, custom post types, WooCommerce products and LMS courses as po
 - Requires WordPress: 5.9 or later
 - Tested up to WordPress: 7.1
 - Requires PHP: 7.0 or later
-- Stable version: 1.0.4
+- Stable version: 1.0.5
 - License: GPLv3
 
 ## Blocks

@@ -5,7 +5,7 @@ Tags: post grid, post carousel, blog, custom post type, gutenberg blocks
 Requires at least: 5.9
 Tested up to: 7.1
 Requires PHP: 7.0
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -135,6 +135,14 @@ Ask questions and report bugs in the plugin's support forum on WordPress.org.
 
 == Changelog ==
 
+= 1.0.5 - 02 Dec, 2026 =
+* New: Author label options in the List and Carousel blocks: change the "By" text, its color and its font size (Author panel).
+* Fix: The author avatar, the "By" label and the author name were not aligned. The avatar is now centered against the text, and the label and name share one baseline.
+* Fix: Author footers now line up at the bottom of every card in a row, in both the list and the carousel.
+* Fix: Custom CSS added to a block in the editor (Advanced → Additional CSS) had no effect on the post. It now applies on the site and in the editor.
+* Fix: The thumbnail's rounded corners no longer apply to the author avatar.
+* Fix: The editor preview no longer shows an author bio that the site does not display.
+
 = 1.0.4 - 30 Nov, 2026 =
 * Improve: Carousel scripts and styles load only on pages with a carousel block.
 * Improve: Editor requests use the WordPress REST API client, which works with WordPress in a sub-directory.
@@ -157,6 +165,9 @@ Ask questions and report bugs in the plugin's support forum on WordPress.org.
 * Plugin released.
 
 == Upgrade Notice ==
+
+= 1.0.5 =
+Fixes author alignment and block custom CSS, and adds author label text, color and size options. The "By" label now defaults to 14px; adjust it in the block's Author panel.
 
 = 1.0.4 =
 Security and bug fix release: fixes author filter, ordering, pagination and carousel settings, and restricts the plugin REST API to editors. Recommended for all users.

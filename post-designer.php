@@ -4,7 +4,7 @@
  * Description:       Design blog posts, custom post types, WooCommerce products and LMS courses as post grids, lists and carousels with two Gutenberg blocks.
  * Requires at least: 5.9
  * Requires PHP:      7.0
- * Version:           1.0.4
+ * Version:           1.0.5
  * Author:            Shewa
  * Author URI:        https://shewazone.com
  * Text Domain:       post-designer
